@@ -26,6 +26,10 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         
         var joiMov: Bitmap? = null
         var joiAct: Bitmap? = null
+        
+        var gameState = "MENU"
+        var CUR_LEVEL = 1
+        var MAX_LEVEL = 2
     }
 
     init {
@@ -49,21 +53,41 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         donn = Donn(0, 0, 16, 16)
         lunn = Lunn(0, 0, 16, 16)
         
-        Entity.WEAPON_EN = spritesheet?.getSprite(112, 16, 16, 16) // Placeholder
-        Entity.LIFEPACK_EN = spritesheet?.getSprite(96, 16, 16, 16) // Placeholder
-        Entity.BULLET_EN = spritesheet?.getSprite(80, 16, 16, 16) // Placeholder
+        Entity.LIFEPACK_EN = spritesheet?.getSprite(0, 16, 16, 16)
+        Entity.WEAPON_EN = spritesheet?.getSprite(16, 16, 16, 16)
+        Entity.BULLET_EN = spritesheet?.getSprite(96, 0, 16, 16)
         
-        enemies.clear()
-        bulletShoots.clear()
-        items.clear()
+        Entity.ENEMY_EN = spritesheet?.getSprite(112, 0, 16, 16)
+        Entity.ENEMY_FEEDBACK = spritesheet?.getSprite(112, 16, 16, 16)
+        Entity.GUN_RIGHT = spritesheet?.getSprite(32, 32, 16, 16)
+        Entity.GUN_LEFT = spritesheet?.getSprite(48, 32, 16, 16)
+        Entity.GUN_DAMAGE_RIGHT = spritesheet?.getSprite(128, 16, 16, 16)
+        Entity.GUN_DAMAGE_LEFT = spritesheet?.getSprite(144, 16, 16, 16)
         
-        // Mapa carrega as posicoes iniciais de Donn e Lunn baseando nas cores
-        map = Map(context, "phase1.png")
+        restartGame("phase1.png")
 
         // Start Game Loop
         isRunning = true
         thread = Thread(this)
         thread?.start()
+    }
+
+    fun restartGame(phase: String) {
+        enemies.clear()
+        bulletShoots.clear()
+        items.clear()
+        
+        donn = Donn(0, 0, 16, 16)
+        Donn.ammunition = 0
+        lunn = Lunn(0, 0, 16, 16)
+        
+        try {
+            map = Map(context, phase)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            CUR_LEVEL = 1
+            map = Map(context, "phase1.png")
+        }
     }
 
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {}
@@ -104,10 +128,22 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
     }
 
     private fun spin() {
-        donn?.spin()
-        lunn?.spin()
-        enemies.forEach { it.spin() }
-        bulletShoots.forEach { it.spin() }
+        if (gameState == "NORMAL") {
+            donn?.spin()
+            lunn?.spin()
+            enemies.forEach { it.spin() }
+            bulletShoots.forEach { it.spin() }
+
+            if (enemies.isEmpty()) {
+                CUR_LEVEL++
+                if (CUR_LEVEL > MAX_LEVEL) CUR_LEVEL = 1
+                restartGame("phase$CUR_LEVEL.png")
+            }
+
+            if ((donn?.life ?: 0.0) <= 0.0) {
+                gameState = "GAME_OVER"
+            }
+        }
     }
 
     private fun render() {
@@ -135,9 +171,48 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         
         canvas.restore()
 
-        // 3. UI - Joysticks Touch Reais
-        joiMov?.let { canvas.drawBitmap(it, 40f, height - it.height - 40f, null) }
-        joiAct?.let { canvas.drawBitmap(it, width - it.width - 40f, height - it.height - 40f, null) }
+        if (gameState == "NORMAL") {
+            // 3. UI - Joysticks Touch Reais
+            joiMov?.let { canvas.drawBitmap(it, 40f, height - it.height - 40f, null) }
+            joiAct?.let { canvas.drawBitmap(it, width - it.width - 40f, height - it.height - 40f, null) }
+
+            // HUD
+            val hudPaint = Paint().apply {
+                color = Color.WHITE
+                textSize = 40f
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+            }
+            canvas.drawText("Munição: ${Donn.ammunition}", width - 350f, 70f, hudPaint)
+            
+        } else if (gameState == "MENU") {
+            val bgPaint = Paint().apply { color = Color.argb(200, 0, 0, 0) }
+            canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bgPaint)
+            
+            val textPaint = Paint().apply {
+                color = Color.WHITE
+                textSize = 100f
+                textAlign = Paint.Align.CENTER
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+            }
+            canvas.drawText("BROTHERS ANDROID", width / 2f, height / 2f - 40f, textPaint)
+            textPaint.textSize = 50f
+            canvas.drawText("> Toque para Iniciar <", width / 2f, height / 2f + 80f, textPaint)
+            
+        } else if (gameState == "GAME_OVER") {
+            val bgPaint = Paint().apply { color = Color.argb(200, 0, 0, 0) }
+            canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bgPaint)
+            
+            val textPaint = Paint().apply {
+                color = Color.RED
+                textSize = 100f
+                textAlign = Paint.Align.CENTER
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+            }
+            canvas.drawText("GAME OVER!", width / 2f, height / 2f - 40f, textPaint)
+            textPaint.color = Color.WHITE
+            textPaint.textSize = 50f
+            canvas.drawText("> Toque para Reiniciar <", width / 2f, height / 2f + 80f, textPaint)
+        }
 
         holder.unlockCanvasAndPost(canvas)
     }
@@ -145,6 +220,21 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_POINTER_DOWN -> {
+                if (gameState == "MENU") {
+                    if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                        restartGame("phase1.png")
+                        gameState = "NORMAL"
+                    }
+                    return true
+                } else if (gameState == "GAME_OVER") {
+                    if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                        CUR_LEVEL = 1
+                        restartGame("phase1.png")
+                        gameState = "NORMAL"
+                    }
+                    return true
+                }
+
                 var isShooting = false
                 var isMoving = false
                 

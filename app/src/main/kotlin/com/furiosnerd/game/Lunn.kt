@@ -33,11 +33,17 @@ class Lunn(x: Int, y: Int, width: Int, height: Int) : Entity(x.toDouble(), y.toD
         GameView.donn?.let { target ->
             val distance = Math.sqrt(Math.pow(this.x - target.x, 2.0) + Math.pow(this.y - target.y, 2.0))
             if (distance > 15) {
-                if (this.x < target.x && Map.isFree(x + speed, y)) { x += speed; dir = rightDir; moved = true }
-                else if (this.x > target.x && Map.isFree(x - speed, y)) { x -= speed; dir = leftDir; moved = true }
+                // Só move no eixo X se a distância for maior que a própria velocidade (evita trepidação/overshoot)
+                if (Math.abs(this.x - target.x) > speed) {
+                    if (this.x < target.x && Map.isFree(x + speed, y)) { x += speed; dir = rightDir; moved = true }
+                    else if (this.x > target.x && Map.isFree(x - speed, y)) { x -= speed; dir = leftDir; moved = true }
+                }
 
-                if (this.y < target.y && Map.isFree(x, y + speed)) { y += speed; moved = true }
-                else if (this.y > target.y && Map.isFree(x, y - speed)) { y -= speed; moved = true }
+                // Só move no eixo Y se a distância for maior que a velocidade
+                if (Math.abs(this.y - target.y) > speed) {
+                    if (this.y < target.y && Map.isFree(x, y + speed)) { y += speed; moved = true }
+                    else if (this.y > target.y && Map.isFree(x, y - speed)) { y -= speed; moved = true }
+                }
             }
         }
         
