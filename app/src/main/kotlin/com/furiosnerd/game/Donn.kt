@@ -19,15 +19,17 @@ class Donn(x: Int, y: Int, width: Int, height: Int, sprite: Bitmap?) : Entity(x.
     }
 
     override fun spin() {
-        // Movimento (placeholder adaptado do original)
-        if (right) x += speed
-        if (left) x -= speed
-        if (up) y -= speed
-        if (down) y += speed
+        // Movimento com colisão
+        if (right && Map.isFree(x + speed, y)) x += speed
+        if (left && Map.isFree(x - speed, y)) x -= speed
+        if (up && Map.isFree(x, y - speed)) y -= speed
+        if (down && Map.isFree(x, y + speed)) y += speed
 
-        // Fazer a camera seguir o Donn
-        Camera.x = Camera.clamp(x.toInt() - (260 / 2), 0, 1000)
-        Camera.y = Camera.clamp(y.toInt() - (140 / 2), 0, 1000)
+        // Fazer a camera seguir o Donn respeitando o limite do mapa
+        val maxCamX = Math.max(0, Map.mapWidthGlobal * 16 - 260)
+        val maxCamY = Math.max(0, Map.mapHeightGlobal * 16 - 140)
+        Camera.x = Camera.clamp(x.toInt() - (260 / 2), 0, maxCamX)
+        Camera.y = Camera.clamp(y.toInt() - (140 / 2), 0, maxCamY)
     }
 
     override fun render(canvas: Canvas) {
