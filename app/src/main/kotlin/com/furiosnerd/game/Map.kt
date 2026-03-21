@@ -86,6 +86,12 @@ class Map(context: Context, path: String) {
                             GameView.spritesheet?.getSprite(144, 0, 16, 16)
                         )
                         GameView.enemies.add(Enemy(x * 16, y * 16, 16, 16, enemySprites))
+                    } else if (pixelHere == 0xFFFF00DC.toInt() || pixelHere == -0xff24) { // Weapon
+                        GameView.items.add(Weapon(x * 16, y * 16, 16, 16, Entity.WEAPON_EN))
+                    } else if (pixelHere == 0xFFF2FF00.toInt() || pixelHere == -0xd0100) { // Bullet (Ammo)
+                        GameView.items.add(Bullet(x * 16, y * 16, 16, 16, Entity.BULLET_EN))
+                    } else if (pixelHere == 0xFF00FF04.toInt() || pixelHere == -0xff00fc) { // LifePack
+                        GameView.items.add(LifePack(x * 16, y * 16, 16, 16, Entity.LIFEPACK_EN))
                     }
                 }
             }

@@ -1,6 +1,8 @@
 package com.furiosnerd.game
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -19,6 +21,11 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         var spritesheet: Spritesheet? = null
         var map: Map? = null
         val enemies = java.util.concurrent.CopyOnWriteArrayList<Enemy>()
+        val bulletShoots = java.util.concurrent.CopyOnWriteArrayList<BulletShoot>()
+        val items = java.util.concurrent.CopyOnWriteArrayList<Entity>()
+        
+        var joiMov: Bitmap? = null
+        var joiAct: Bitmap? = null
     }
 
     init {
@@ -29,16 +36,26 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         // Inicializar recursos (Sprites, Entidades)
         spritesheet = Spritesheet(context, "spritesheet.png")
         
+        try {
+            joiMov = BitmapFactory.decodeStream(context.assets.open("joi_mov.png"))
+            joiAct = BitmapFactory.decodeStream(context.assets.open("joi_act.png"))
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        
         Tile.TILE_FLOOR = spritesheet?.getSprite(16, 0, 16, 16)
         Tile.TILE_WALL = spritesheet?.getSprite(0, 0, 16, 16)
         
-        val donnSprite = spritesheet?.getSprite(32, 0, 16, 16)
-        donn = Donn(0, 0, 16, 16, donnSprite)
+        donn = Donn(0, 0, 16, 16)
+        lunn = Lunn(0, 0, 16, 16)
         
-        val lunnSprite = spritesheet?.getSprite(0, 48, 16, 16)
-        lunn = Lunn(0, 0, 16, 16, lunnSprite)
+        Entity.WEAPON_EN = spritesheet?.getSprite(112, 16, 16, 16) // Placeholder
+        Entity.LIFEPACK_EN = spritesheet?.getSprite(96, 16, 16, 16) // Placeholder
+        Entity.BULLET_EN = spritesheet?.getSprite(80, 16, 16, 16) // Placeholder
         
         enemies.clear()
+        bulletShoots.clear()
+        items.clear()
         
         // Mapa carrega as posicoes iniciais de Donn e Lunn baseando nas cores
         map = Map(context, "phase1.png")
@@ -90,6 +107,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         donn?.spin()
         lunn?.spin()
         enemies.forEach { it.spin() }
+        bulletShoots.forEach { it.spin() }
     }
 
     private fun render() {
@@ -101,6 +119,7 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
 
         // 2. Desenhar Entidades (com scale da camera)
         // Calcula scale baseado na resolucao fixa do desktop (260x140)
+        canvas.save()
         val scaleX = width.toFloat() / 260f
         val scaleY = height.toFloat() / 140f
         canvas.scale(scaleX, scaleY)
@@ -108,31 +127,74 @@ class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback,
         val mapPaint = Paint()
         map?.render(canvas, mapPaint)
         
+        items.forEach { it.render(canvas) }
         donn?.render(canvas)
         lunn?.render(canvas)
         enemies.forEach { it.render(canvas) }
+        bulletShoots.forEach { it.render(canvas) }
+        
+        canvas.restore()
 
-        // 3. UI - Botões Touch (Placeholder)
-        val paint = Paint().apply { color = Color.argb(100, 255, 255, 255) }
-        canvas.drawCircle(30f, 100f, 20f, paint) // Direcional Touch Simulado
+        // 3. UI - Joysticks Touch Reais
+        joiMov?.let { canvas.drawBitmap(it, 40f, height - it.height - 40f, null) }
+        joiAct?.let { canvas.drawBitmap(it, width - it.width - 40f, height - it.height - 40f, null) }
 
         holder.unlockCanvasAndPost(canvas)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        // Lógica de Controles de Toque (Substitui o KeyListener do Java)
-        val x = event.x
-        val y = event.y
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_POINTER_DOWN -> {
+                var isShooting = false
+                var isMoving = false
+                
+                val joiMovW = joiMov?.width ?: 150
+                val joiMovH = joiMov?.height ?: 150
+                val joiMovX = 40f
+                val joiMovY = height - joiMovH - 40f
+                val movCenterX = joiMovX + joiMovW / 2
+                val movCenterY = joiMovY + joiMovH / 2
 
-        when (event.action) {
-            MotionEvent.ACTION_DOWN -> {
-                // Se tocou no lado direito da tela, anda pra direita (Exemplo)
-                if (x > width / 2) donn?.right = true
-                else donn?.left = true
+                val joiActW = joiAct?.width ?: 150
+                val joiActH = joiAct?.height ?: 150
+                val joiActX = width - joiActW - 40f
+                val joiActY = height - joiActH - 40f
+
+                for (i in 0 until event.pointerCount) {
+                    val px = event.getX(i)
+                    val py = event.getY(i)
+                    
+                    // Checa toque no joi_act (Área direita)
+                    if (px >= joiActX - 40 && px <= joiActX + joiActW + 40 && py >= joiActY - 40 && py <= joiActY + joiActH + 40) {
+                        isShooting = true
+                    }
+                    
+                    // Checa toque no joi_mov (Área esquerda)
+                    if (px >= joiMovX - 40 && px <= joiMovX + joiMovW + 40 && py >= joiMovY - 40 && py <= joiMovY + joiMovH + 40) {
+                        isMoving = true
+                        val dx = px - movCenterX
+                        val dy = py - movCenterY
+                        val threshold = joiMovW / 6f
+                        
+                        donn?.left = dx < -threshold
+                        donn?.right = dx > threshold
+                        donn?.up = dy < -threshold
+                        donn?.down = dy > threshold
+                    }
+                }
+                donn?.shoot = isShooting
+                if (!isMoving) {
+                    donn?.up = false; donn?.down = false; donn?.left = false; donn?.right = false
+                }
             }
-            MotionEvent.ACTION_UP -> {
-                donn?.right = false
-                donn?.left = false
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
+                if (event.pointerCount <= 1) {
+                    donn?.right = false
+                    donn?.left = false
+                    donn?.up = false
+                    donn?.down = false
+                    donn?.shoot = false
+                }
             }
         }
         return true

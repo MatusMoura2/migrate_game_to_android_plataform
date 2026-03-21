@@ -63,6 +63,22 @@ open class Enemy(
                 }
             }
         }
+        
+        // Colisão com tiros
+        val it = GameView.bulletShoots.iterator()
+        while (it.hasNext()) {
+            val b = it.next()
+            if (Entity.isColidding(this, b)) {
+                life--
+                isDamaged = true
+                GameView.bulletShoots.remove(b)
+            }
+        }
+        
+        if (life <= 0) {
+            GameView.enemies.remove(this)
+            return
+        }
     }
     
     fun isCollidingWithPlayer(): Boolean {
