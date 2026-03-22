@@ -4,7 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 
 class Lunn(x: Int, y: Int, width: Int, height: Int) : Entity(x.toDouble(), y.toDouble(), width, height, null) {
-    var speed = 1.2
+    var speed = 2.4
     var life = 100.0
     
     var dir = 0

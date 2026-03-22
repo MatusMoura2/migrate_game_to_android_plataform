@@ -11,6 +11,7 @@ class MainActivity : AppCompatActivity() {
 
         // Game must be full screen
         requestWindowFeature(Window.FEATURE_NO_TITLE)
+        requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         window.setFlags(
             WindowManager.LayoutParams.FLAG_FULLSCREEN,
             WindowManager.LayoutParams.FLAG_FULLSCREEN

@@ -12,7 +12,7 @@ open class Enemy(
     var sprites: Array<Bitmap?>
 ) : Entity(x.toDouble(), y.toDouble(), width, height, sprites.firstOrNull()) {
     
-    var speed = 0.5
+    var speed = 1.0
     var life = 3
     var isDamaged = false
     
@@ -29,17 +29,44 @@ open class Enemy(
         val nextYDown = y + speed
         val nextYUp = y - speed
         
-        // Movimento independente nos eixos para "deslizar" pela parede e não ficar preso
+        var movedX = false
+        var movedY = false
+
+        // Movimento principal
         if (x < target.x && Map.isFree(nextXRight, y) && !isCollidingWithOtherEnemies(nextXRight, y)) {
             x = nextXRight
+            movedX = true
         } else if (x > target.x && Map.isFree(nextXLeft, y) && !isCollidingWithOtherEnemies(nextXLeft, y)) {
             x = nextXLeft
+            movedX = true
         }
         
         if (y < target.y && Map.isFree(x, nextYDown) && !isCollidingWithOtherEnemies(x, nextYDown)) {
             y = nextYDown
+            movedY = true
         } else if (y > target.y && Map.isFree(x, nextYUp) && !isCollidingWithOtherEnemies(x, nextYUp)) {
             y = nextYUp
+            movedY = true
+        }
+
+        // Sistema de "Sliding": Se o inimigo não conseguir ir na direção X, ele tenta o eixo Y para contornar
+        val distX = Math.abs(x - target.x)
+        val distY = Math.abs(y - target.y)
+
+        if (!movedX && distX > speed) {
+            if (Map.isFree(x, nextYDown) && !isCollidingWithOtherEnemies(x, nextYDown)) {
+                y = nextYDown
+            } else if (Map.isFree(x, nextYUp) && !isCollidingWithOtherEnemies(x, nextYUp)) {
+                y = nextYUp
+            }
+        }
+        
+        if (!movedY && distY > speed) {
+            if (Map.isFree(nextXRight, y) && !isCollidingWithOtherEnemies(nextXRight, y)) {
+                x = nextXRight
+            } else if (Map.isFree(nextXLeft, y) && !isCollidingWithOtherEnemies(nextXLeft, y)) {
+                x = nextXLeft
+            }
         }
     }
 

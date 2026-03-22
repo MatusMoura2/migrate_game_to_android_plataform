@@ -15,7 +15,7 @@ class Donn(x: Int, y: Int, width: Int, height: Int) : Entity(x.toDouble(), y.toD
     val rightDir = 0
     val leftDir = 1
 
-    var speed = 1.2
+    var speed = 2.4
     var life = 100.0
     var isDamaged = false
     
@@ -83,6 +83,7 @@ class Donn(x: Int, y: Int, width: Int, height: Int) : Entity(x.toDouble(), y.toD
             shoot = false
             if (hasGun && ammunition > 0) {
                 ammunition--
+                GameView.audioPlayer?.playSound("shot")
                 val px = if (dir == rightDir) 21 else -8
                 val dx = if (dir == rightDir) 1 else -1
                 GameView.bulletShoots.add(BulletShoot(x.toInt() + px, y.toInt() + 4, 2, 2, dx, 0))
