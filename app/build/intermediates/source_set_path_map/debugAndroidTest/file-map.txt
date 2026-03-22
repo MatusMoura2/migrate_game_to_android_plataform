@@ -1,0 +1,4 @@
+com.furiosnerd.game.test.app-androidTest-0 D:\project_game\Brothers-Android\app\build\generated\res\resValues\androidTest\debug
+com.furiosnerd.game.test.app-mergeDebugAndroidTestResources-1 D:\project_game\Brothers-Android\app\build\intermediates\incremental\debugAndroidTest\mergeDebugAndroidTestResources\merged.dir
+com.furiosnerd.game.test.app-mergeDebugAndroidTestResources-2 D:\project_game\Brothers-Android\app\build\intermediates\incremental\debugAndroidTest\mergeDebugAndroidTestResources\stripped.dir
+com.furiosnerd.game.test.app-merged_res-3 D:\project_game\Brothers-Android\app\build\intermediates\merged_res\debugAndroidTest

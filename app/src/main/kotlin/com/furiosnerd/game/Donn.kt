@@ -28,7 +28,8 @@ class Donn(x: Int, y: Int, width: Int, height: Int) : Entity(x.toDouble(), y.toD
 
     private val rightDonn = arrayOfNulls<Bitmap>(4)
     private val leftDonn = arrayOfNulls<Bitmap>(4)
-    private val sufferingPlayer = GameView.spritesheet?.getSprite(16, 32, 16, 16)
+    private val sufferingPlayerRight = GameView.spritesheet?.getSprite(16, 32, 16, 16)
+    private var sufferingPlayerLeft: Bitmap? = null
     private var damageFrames = 0
     
     companion object {
@@ -39,6 +40,11 @@ class Donn(x: Int, y: Int, width: Int, height: Int) : Entity(x.toDouble(), y.toD
         for (i in 0..3) {
             rightDonn[i] = GameView.spritesheet?.getSprite(32 + (i * 16), 0, 16, 16)
             leftDonn[i] = GameView.spritesheet?.getSprite(32 + (i * 16), 16, 16, 16)
+        }
+        sufferingPlayerRight?.let {
+            val matrix = android.graphics.Matrix()
+            matrix.preScale(-1f, 1f)
+            sufferingPlayerLeft = Bitmap.createBitmap(it, 0, 0, it.width, it.height, matrix, false)
         }
     }
 
@@ -125,8 +131,20 @@ class Donn(x: Int, y: Int, width: Int, height: Int) : Entity(x.toDouble(), y.toD
                 }
             }
         } else {
-            sufferingPlayer?.let {
+            val sufferingImg = if (dir == rightDir) sufferingPlayerRight else sufferingPlayerLeft
+            sufferingImg?.let {
                 canvas.drawBitmap(it, (x.toInt() - Camera.x).toFloat(), (y.toInt() - Camera.y).toFloat(), null)
+            }
+            if (hasGun) {
+                if (dir == leftDir) {
+                    Entity.GUN_DAMAGE_LEFT?.let {
+                        canvas.drawBitmap(it, (x.toInt() - 8 - Camera.x).toFloat(), (y.toInt() - Camera.y).toFloat(), null)
+                    }
+                } else {
+                    Entity.GUN_DAMAGE_RIGHT?.let {
+                        canvas.drawBitmap(it, (x.toInt() + 8 - Camera.x).toFloat(), (y.toInt() - Camera.y).toFloat(), null)
+                    }
+                }
             }
         }
     }
