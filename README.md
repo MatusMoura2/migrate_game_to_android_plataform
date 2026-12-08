@@ -1,8 +1,8 @@
 # BROTHERS --- Game Design Document
 
-> **Versão:** 0.2\
+> **Versão:** 1.0\
 > **Plataforma principal:** Android\
-> **Engine:** libGDX\
+> **Engine:** Android Canvas (SurfaceView)\
 > **Linguagem:** Kotlin\
 > **Gênero:** Ação / Plataforma / Shooter 2D\
 > **Estilo visual:** Pixel Art\
@@ -15,7 +15,7 @@
 # 1. Visão do Projeto
 
 **Brothers** é um jogo 2D de ação, plataforma e combate desenvolvido
-inicialmente para Android com **Kotlin + libGDX**.
+inicialmente para Android com **Kotlin + Android Canvas**.
 
 O jogador controla um pequeno Alien que atravessa diferentes mundos,
 ruínas, laboratórios, colônias e dimensões corrompidas enquanto enfrenta
@@ -1563,13 +1563,13 @@ Isso transforma a relação entre os irmãos em uma mecânica central do jogo.
 
 ``` text
 Kotlin
-libGDX
-Scene2D
-SpriteBatch
-Texture / TextureRegion
-OrthographicCamera
-Viewport
-Pixmap
+Android Canvas (SurfaceView)
+SurfaceView / View (UI nativa)
+Canvas.drawBitmap
+Bitmap / BitmapFactory
+Camera (classe própria, Camera.kt)
+SurfaceHolder / escala 260x140
+Bitmap por pixel / mapa por pixel (phase*.png)
 ```
 
 ## Android
@@ -1585,25 +1585,28 @@ Gradle
 ``` text
 brothers/
 │
-├── core/
-│   └── src/main/kotlin/
-│       └── com/moura/brothers/
-│           ├── BrothersGame.kt
-│           ├── screens/
-│           ├── entities/
-│           ├── enemies/
-│           ├── bosses/
-│           ├── maps/
-│           ├── weapons/
-│           ├── input/
-│           ├── audio/
-│           ├── ui/
-│           └── systems/
-│
-├── android/
-│   └── assets/
-│
-└── desktop/
+└── app/
+    ├── src/main/kotlin/com/furiosnerd/game/
+    │   ├── MainActivity.kt
+    │   ├── GameView.kt
+    │   ├── Donn.kt
+    │   ├── Lunn.kt
+    │   ├── Enemy.kt
+    │   ├── Entity.kt
+    │   ├── Map.kt
+    │   ├── Tile.kt
+    │   ├── Camera.kt
+    │   ├── Menu.kt
+    │   ├── Spritesheet.kt
+    │   ├── BulletShoot.kt
+    │   ├── Collectible.kt
+    │   └── AudioPlayer.kt
+    │
+    └── src/main/assets/
+        ├── spritesheet.png
+        ├── phase1.png
+        ├── phase2.png
+        └── songs/
 ```
 
 ------------------------------------------------------------------------
@@ -1720,11 +1723,10 @@ Android
 
 # 27. Ordem de Desenvolvimento
 
--   [ ] Criar projeto libGDX com Kotlin.
+-   [ ] Criar projeto Android Canvas com Kotlin.
 -   [ ] Configurar Android Studio.
--   [ ] Configurar módulo Core.
--   [ ] Configurar módulo Android.
--   [ ] Criar GameScreen.
+-   [ ] Configurar módulo app Android (único módulo, sem Core separado).
+-   [ ] Criar GameView (SurfaceView).
 -   [ ] Criar sistema de câmera.
 -   [ ] Migrar o mapa original.
 -   [ ] Migrar o personagem.
