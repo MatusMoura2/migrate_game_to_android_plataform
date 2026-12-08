@@ -1,6 +1,6 @@
 # BROTHERS --- Game Design Document
 
-> **Versão:** 1.0\
+> **Versão:** 1.1\
 > **Plataforma principal:** Android\
 > **Engine:** Android Canvas (SurfaceView)\
 > **Linguagem:** Kotlin\
@@ -17,15 +17,15 @@
 **Brothers** é um jogo 2D de ação, plataforma e combate desenvolvido
 inicialmente para Android com **Kotlin + Android Canvas**.
 
-O jogador controla um pequeno Alien que atravessa diferentes mundos,
-ruínas, laboratórios, colônias e dimensões corrompidas enquanto enfrenta
+O jogador controla dois irmãos, Don e Luu, que atravessam juntos diferentes mundos,
+ruínas, laboratórios, colônias e dimensões corrompidas enquanto enfrentam
 criaturas, máquinas, monstros e chefões.
 
-O grande diferencial do jogo é que o protagonista **não funciona como um
-personagem tradicional**.
+O grande diferencial do jogo é que os protagonistas **não funcionam como
+personagens tradicionais**.
 
-O Alien pode ser atingido, sofrer situações absurdas e reagir
-diretamente ao jogador. Ele pode olhar para a câmera, reclamar, provocar
+Don e Luu podem ser atingidos, sofrer situações absurdas e reagir
+diretamente ao jogador. Eles podem olhar para a câmera, reclamar, provocar
 o jogador e, conforme a história avança, perceber cada vez mais que
 existe alguém controlando suas ações.
 
@@ -435,10 +435,10 @@ Não utilizar apenas uma tela tradicional.
 
 Possibilidades:
 
--   Alien sentado no chão;
--   Alien olhando para a câmera;
--   Alien reclamando;
--   Alien apontando para o jogador;
+-   Don e Luu sentados no chão;
+-   Don olhando para a câmera;
+-   Don reclamando;
+-   Don apontando para o jogador;
 -   tela propositalmente quebrada;
 -   menu que parece não funcionar;
 -   botão "Tentar novamente" que muda de posição;
@@ -1496,19 +1496,19 @@ CHEFÃO
 
 ## Estágio 1
 
-O Alien apenas reage.
+Os irmãos apenas reagem.
 
 ## Estágio 2
 
-O Alien começa a olhar para a câmera.
+Don começa a olhar para a câmera.
 
 ## Estágio 3
 
-O Alien percebe que algo está errado.
+Os irmãos percebem que algo está errado.
 
 ## Estágio 4
 
-O Alien entende:
+Os irmãos entendem:
 
 > **"Existe alguém do outro lado."**
 
